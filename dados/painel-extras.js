@@ -313,14 +313,14 @@
   window.ncModeloCertificado = function () {
     var m = (state.settings && state.settings.certificateModel) || {};
     var o = abrirJanela('Modelo padrão do certificado', '<form class="space-y-4"><p class="text-sm text-on-surface-variant">Vale para todos os certificados. O nome do aluno, o professor e os parceiros mudam sozinhos conforme a formação. Uma formação com arte própria usa a arte dela.</p>' +
-      campoFoto('imageUrl', 'Arte de fundo (opcional)', m.imageUrl, 'modelos', 'Horizontal, com espaço no centro para o nome. Com arte, o título e a frase de abertura ficam por conta dela.') +
-      field('titulo', 'Título', m.titulo || 'CERTIFICADO') + field('abertura', 'Frase antes do nome', m.abertura || 'Certificamos que') + field('texto', 'Frase depois do nome', m.texto || 'concluiu a formação') +
+      campoFoto('imageUrl', 'Arte de fundo (opcional)', m.imageUrl, 'modelos', 'Vazio = layout oficial da Natação Criativa (com os logos dos parceiros e a assinatura do Renato). Com outra arte, o título e a frase de abertura ficam por conta dela.') +
+      field('titulo', 'Título', m.titulo || 'CERTIFICADO') + field('abertura', 'Frase antes do nome', m.abertura || 'Certificamos que') + field('texto', 'Frase depois do nome', m.texto || 'concluiu a formação') + field('cidade', 'Cidade que aparece na data', m.cidade || 'São Paulo') +
       '<div class="flex justify-between gap-2"><a href="/certificados?previa=1" target="_blank" rel="noopener" class="' + BTN_SEC + '">' + ic('visibility') + 'Ver prévia</a><button class="' + BTN_PRIM + '">Salvar</button></div></form>');
     o.querySelector('form').onsubmit = async function (e) {
       e.preventDefault();
       var f = e.target;
       try {
-        await api('/api/admin/certificate-model', { method: 'PUT', body: JSON.stringify({ imageUrl: f.imageUrl.value, titulo: f.titulo.value, abertura: f.abertura.value, texto: f.texto.value }) });
+        await api('/api/admin/certificate-model', { method: 'PUT', body: JSON.stringify({ imageUrl: f.imageUrl.value, titulo: f.titulo.value, abertura: f.abertura.value, texto: f.texto.value, cidade: f.cidade.value }) });
         fecharJanela(); showToast('Modelo do certificado salvo.'); await loadOverview();
       } catch (err) { showToast(err.message, 'error'); }
     };

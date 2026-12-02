@@ -287,7 +287,76 @@
     var a = document.createElement('a');
     a.download = nome; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
   }
+  // Layout oficial: o fundo já traz título, logos e assinatura; o site escreve só os dados do aluno.
+  function linhasComNegrito(x, partes, largura, tam, F) {
+    var palavras = [];
+    partes.forEach(function (p) {
+      String(p.t).split(/(\s+)/).forEach(function (w) { if (w) palavras.push({ t: w, b: p.b }); });
+    });
+    var linhas = [[]], larg = 0;
+    palavras.forEach(function (w) {
+      x.font = (w.b ? '700 ' : '500 ') + tam + 'px ' + F;
+      var m = x.measureText(w.t).width;
+      if (/^\s+$/.test(w.t)) { if (linhas[linhas.length - 1].length) { linhas[linhas.length - 1].push({ t: ' ', b: w.b, w: m }); larg += m; } return; }
+      if (larg + m > largura && linhas[linhas.length - 1].length) {
+        var ult = linhas[linhas.length - 1];
+        while (ult.length && ult[ult.length - 1].t === ' ') ult.pop();
+        linhas.push([]); larg = 0;
+      }
+      linhas[linhas.length - 1].push({ t: w.t, b: w.b, w: m }); larg += m;
+    });
+    return linhas;
+  }
+  async function gerarNatacaoCriativa(c) {
+    var cv = document.createElement('canvas'); cv.width = 1754; cv.height = 1240;
+    var x = cv.getContext('2d'), F = '"Plus Jakarta Sans",Inter,Arial,sans-serif', m = c.modelo || {};
+    try { await document.fonts.load('700 34px "Plus Jakarta Sans"'); await document.fonts.load('800 60px "Plus Jakarta Sans"'); } catch (e) {}
+    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+    x.drawImage(await carregarImg('/marca/certificado-modelo.jpg'), 0, 0, cv.width, cv.height);
+    // nome, acima da linha
+    var nome = String(c.recipientName || '').toUpperCase();
+    x.textAlign = 'center'; x.fillStyle = '#4A8FD4';
+    x.shadowColor = 'rgba(0,28,56,.28)'; x.shadowBlur = 4; x.shadowOffsetY = 2;
+    ajustarFonte(x, nome, '800', 64, 1320, F);
+    x.fillText(nome, cv.width / 2, 552);
+    x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
+    // texto do curso, alinhado à esquerda como no modelo
+    var f = String(c.formato || '');
+    var forma = /online|ead|ao vivo|remot/i.test(f) ? 'de forma online, ' : /presencial/i.test(f) ? 'de forma presencial, ' : '';
+    var h = Number(c.workloadHours) || 0;
+    var horas = (h < 10 ? '0' + h : String(h)) + (h === 1 ? ' hora' : ' horas');
+    var partes = [{ t: 'Participou ' + forma + 'do curso com o tema: “' }, { t: c.courseTitle, b: true }, { t: '”' }];
+    if (c.teachers) partes.push({ t: ', ministrado por ' }, { t: c.teachers, b: true });
+    partes.push({ t: ', com a carga horária de ' }, { t: horas + '.', b: true });
+    var tam = 36, linhas;
+    do { linhas = linhasComNegrito(x, partes, 1346, tam, F); tam -= 2; } while (linhas.length > 3 && tam > 24);
+    tam += 2;
+    var alt = Math.round(tam * 1.5), y = 642;
+    x.textAlign = 'left'; x.fillStyle = '#1b1b1b';
+    linhas.forEach(function (l) {
+      var px = 162;
+      l.forEach(function (w) { x.font = (w.b ? '700 ' : '500 ') + tam + 'px ' + F; x.fillText(w.t, px, y); px += w.w; });
+      y += alt;
+    });
+    // cidade e data
+    var data = new Date(String(c.issuedAt).slice(0, 10) + 'T12:00:00');
+    var dataTxt = isNaN(data) ? String(c.issuedAt) : data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    x.textAlign = 'center'; x.fillStyle = '#1b1b1b'; x.font = '700 36px ' + F;
+    x.fillText((m.cidade || 'São Paulo') + ', ' + dataTxt, cv.width / 2, Math.max(y + 24, 846));
+    // parceiros do curso (além dos que já estão no modelo) e código de validação
+    var logos = c.partnerLogos || [], base = Math.max(y + 24, 846);
+    for (var i = 0; i < Math.min(logos.length, 6); i++) {
+      try {
+        var l = await carregarImg(logos[i]), hl = 48, wl = Math.min(150, l.width * (hl / l.height));
+        x.drawImage(l, cv.width / 2 + (i - (Math.min(logos.length, 6) - 1) / 2) * 170 - wl / 2, base + 14, wl, hl);
+      } catch (e) {}
+    }
+    x.font = '500 19px ' + F; x.fillStyle = '#5b6573';
+    x.fillText('Código de validação: ' + c.validationCode + ' · ' + location.host + '/certificados', cv.width / 2, logos.length ? base + 84 : base + 42);
+    baixar(cv, 'certificado-' + c.validationCode + '.png');
+  }
   async function gerarCertificado(c) {
+    if (c.layout === 'natacao-criativa' || (!c.layout && !c.templateUrl)) return gerarNatacaoCriativa(c);
     var cv = document.createElement('canvas'); cv.width = 1754; cv.height = 1240;
     var x = cv.getContext('2d'), F = '"Plus Jakarta Sans",Inter,Arial,sans-serif', temModelo = false, m = c.modelo || {};
     x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);

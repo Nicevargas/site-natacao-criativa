@@ -181,6 +181,9 @@ app.get('/mascote/foca.png', (req, res) => {
 });
 
 // Identidade visual (logo, fundo, favicon)
+app.get('/marca/certificado-modelo.jpg', (req, res) => {
+  res.sendFile(path.join(__dirname, 'marca', 'certificado-modelo.jpg'));
+});
 app.get('/marca/logo.png', (req, res) => {
   res.sendFile(path.join(__dirname, 'marca', 'logo.png'));
 });
