@@ -29,6 +29,7 @@ import {
 import { criarEstadoRemoto } from './lib/remoteState.js';
 import { enviarSmtp, registrarLoja } from './lib/loja.js';
 import { carregarIntegracoes, registrarIntegracoes } from './lib/integracoes.js';
+import { registrarClube } from './lib/clube.js';
 import { ErroDeAgenda, montarAgenda } from './lib/agenda.js';
 import { camposCertificado, camposCurso, camposLoja, camposPessoa, comFotosExtras, contatoCertificado, cpfValido, dadosCertificado, registrarExtras } from './lib/extras.js';
 import {
@@ -67,6 +68,8 @@ app.use('/api', async (req, res, next) => {
     && !['/auth/logout', '/public/certificates/verify', '/public/certificates/buscar', '/public/loja/checkout', '/public/loja/frete', '/webhooks/asaas'].includes(req.path)
     && !req.path.startsWith('/admin/loja/pedidos')
     && !req.path.startsWith('/admin/loja/estoque')
+    && !req.path.startsWith('/public/clube/')
+    && !req.path.startsWith('/admin/clube/membros')
     && !req.path.startsWith('/admin/integracoes/testar');
   let liberar = async () => {};
   try {
@@ -91,7 +94,7 @@ app.use('/api', async (req, res, next) => {
 
 // Chaves do Asaas e do e-mail salvas no painel
 app.use('/api', async (req, res, next) => {
-  if (/^\/(public\/loja|public\/ultimos|webhooks\/asaas|admin\/loja|admin\/integracoes)/.test(req.path)) {
+  if (/^\/(public\/loja|public\/ultimos|public\/clube|webhooks\/asaas|admin\/loja|admin\/clube|admin\/integracoes)/.test(req.path)) {
     await carregarIntegracoes().catch((erro) => console.error('[integracoes]', erro?.message));
   }
   next();
@@ -160,6 +163,7 @@ const paginasDoMenu = {
   '/solucoes': 'solucoes_nata_o_criativa',
   '/certificados': 'certificados_nata_o_criativa',
   '/loja': 'loja_nata_o_criativa',
+  '/clube': 'clube_nata_o_criativa',
   '/atendimento': 'atendimento_nata_o_criativa',
 };
 
@@ -236,6 +240,12 @@ app.get('/dados/painel-loja.js', (req, res) => {
 });
 app.get('/dados/solucoes.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'solucoes.js'));
+});
+app.get('/dados/clube.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'clube.js'));
+});
+app.get('/dados/painel-clube.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'painel-clube.js'));
 });
 app.get('/dados/painel-extras.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-extras.js'));
@@ -467,7 +477,8 @@ app.get('/api/public/site', (req, res) => {
   // A compra acontece só na loja deste site: nenhum link externo de compra sai daqui.
   site.storeItems = comFotosExtras(site.storeItems.map(({ buyUrl, ...item }) => item), path.join(__dirname, 'dados-antigos', 'loja-fotos-extras.json'));
   if (site.settings) {
-    const { lojaEstoqueMinimo, ...configPublica } = site.settings;
+    // Cupons e regras do Clube só saem pela rota do Clube, que esconde os códigos de quem não tem acesso
+    const { lojaEstoqueMinimo, clube, ...configPublica } = site.settings;
     site.settings = configPublica;
   }
   res.json(site);
@@ -1294,7 +1305,8 @@ registrarExtras(app, {
   arquivoProfessores: path.join(__dirname, 'dados-antigos', 'professores-cursos.json'),
 });
 
-registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json') });
+const clube = registrarClube(app, { requireAdmin, readDb, writeDb, appendAuditLog });
+registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json'), outrosAvisos: clube.avisoAsaas });
 registrarIntegracoes(app, { requireAdmin, readDb, writeDb, appendAuditLog, enviarEmail: enviarSmtp });
 
 // Leitura direta do banco Supabase: /api/status, /api/cursos, /api/certificados/:codigo...

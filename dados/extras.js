@@ -606,3 +606,22 @@
     depoimentos(d.testimonials);
   }).catch(function () {});
 })();
+
+// Menu: link do Clube de Vantagens, só quando o Clube está aberto
+(function () {
+  if (document.querySelector('[data-path="clube"]')) return;
+  var lojas = document.querySelectorAll('a[data-path="loja"]');
+  if (!lojas.length) return;
+  fetch('/api/public/clube/estado', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
+    if (!e || !e.ativo) return;
+    lojas.forEach(function (l) {
+      var a = l.cloneNode(true);
+      a.setAttribute('data-path', 'clube'); a.href = '/clube';
+      a.className = a.className.replace(/\b(bg-primary-container|font-bold|shadow-sm)\b/g, '').replace(/\btext-on-primary\b(?!\/)/, 'text-on-primary/70 hover:text-on-primary hover:bg-on-secondary-fixed-variant');
+      var icone = a.querySelector('.material-symbols-outlined'); if (icone) icone.textContent = 'loyalty';
+      var rot = a.querySelector('.sidebar-label') || a.querySelector('span:last-child');
+      if (rot && rot !== icone) rot.textContent = 'Clube de Vantagens';
+      l.insertAdjacentElement('afterend', a);
+    });
+  }).catch(function () {});
+})();
