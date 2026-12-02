@@ -39,8 +39,8 @@
       texto('SMTP_HOST', 'Servidor de envio', 'Vazio = smtp.titan.email', 'text', 'smtp.titan.email') +
       texto('SMTP_PORT', 'Porta', 'Vazio = 465', 'text', '465') +
       '</div><div class="flex flex-wrap justify-end gap-2"><button type="button" data-testar="email" class="' + P.BTN_SEC + '">' + P.ic('mail') + 'Enviar e-mail de teste</button>' + salvar('Salvar e-mail') + '</div><p data-res="email" class="text-sm font-semibold" role="status"></p></form>' +
-      '<form data-grupo="frete" class="' + CARTAO + '"><div><h2 class="font-display font-bold">Frete (Melhor Envio)</h2><p class="text-xs text-on-surface-variant">O cliente digita o CEP e escolhe o envio com o preço real, como na loja antiga.</p></div>' +
-      segredo('MELHORENVIO_TOKEN', 'Token do Melhor Envio', 'No Melhor Envio: Integrações > Permissões de acesso > Gerar novo token, marcando a permissão de cotação de fretes.') +
+      '<form data-grupo="frete" class="' + CARTAO + '"><div><h2 class="font-display font-bold">Frete dos Correios (Melhor Envio)</h2><p class="text-xs text-on-surface-variant">O cliente digita o CEP e escolhe o envio com o preço real, como na loja antiga.</p></div>' +
+      segredo('MELHORENVIO_TOKEN', 'Token do frete (Melhor Envio / Correios)', 'Para trocar: no Melhor Envio, Integrações > Permissões de acesso > Gerar novo token, marcando a permissão de cotação de fretes. Cole aqui, clique em Salvar frete e depois em Testar cotação. O token antigo para de valer quando é apagado ou vence no Melhor Envio.') +
       '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + texto('MELHORENVIO_CEP_ORIGEM', 'CEP de onde sai o envio', '', 'text', '00000-000') +
       '<div><label class="' + P.ROTULO + '" for="nc-int-me-amb">Conta</label><select id="nc-int-me-amb" name="MELHORENVIO_AMBIENTE" class="' + P.CAMPO + '"><option value="producao"' + (e.textos.MELHORENVIO_AMBIENTE === 'sandbox' ? '' : ' selected') + '>Real</option><option value="sandbox"' + (e.textos.MELHORENVIO_AMBIENTE === 'sandbox' ? ' selected' : '') + '>Teste (sandbox)</option></select></div>' +
       '</div><div><div class="' + P.ROTULO + '">Caixa padrão (quando o produto não tem medida)</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3">' +
@@ -122,6 +122,17 @@
     }
   });
 
+  // Atalho vindo de outras telas: abre o cartão do frete com o campo do token em foco
+  window.ncAbrirTokenFrete = function () {
+    botaoMenu.click();
+    var tentativas = 0;
+    (function focar() {
+      var f = document.querySelector('#ncIntegracoes form[data-grupo="frete"]');
+      if (!f) { if (tentativas++ < 20) setTimeout(focar, 250); return; }
+      f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var i = f.querySelector('[name="MELHORENVIO_TOKEN"]'); if (i) i.focus({ preventScroll: true });
+    })();
+  };
   async function carregar() {
     try { estado = await api('/api/admin/integracoes'); desenhar(); }
     catch (e) { alvo.innerHTML = '<p class="text-sm font-semibold text-error">' + esc(e.message) + '</p>'; }
