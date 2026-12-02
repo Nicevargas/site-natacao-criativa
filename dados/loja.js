@@ -127,7 +127,8 @@
     campo(f, 'telefone', 'Celular com DDD', 'tel', 'tel').required = true;
     var doc = campo(f, 'documento', 'CPF ou CNPJ', 'text', 'off', 'sm:col-span-2'); doc.required = true; doc.inputMode = 'numeric';
     f.appendChild(el('h3', 'sm:col-span-2 font-headline-sm text-headline-sm text-on-secondary-fixed mt-2', 'Entrega'));
-    var temEnvio = Object.keys(cfg.frete).some(function (k) { return Number.isInteger(cfg.frete[k]); });
+    var porCep = Boolean(cfg.cep), opcoes = [], escolhida = '', cotando = false, ultimoCep = '';
+    var temEnvio = porCep || Object.keys(cfg.frete).some(function (k) { return Number.isInteger(cfg.frete[k]); });
     var metodo = el('div', 'sm:col-span-2 flex flex-wrap gap-4');
     function radio(v, t, marcado) {
       var l = el('label', 'inline-flex items-center gap-2'); var r = el('input'); r.type = 'radio'; r.name = 'metodo'; r.value = v; r.checked = marcado;
@@ -142,8 +143,38 @@
     var cep = campo(end, 'cep', 'CEP', 'text', 'postal-code'); cep.inputMode = 'numeric';
     var lUf = el('label', 'block'); lUf.appendChild(el('span', 'text-label-md font-label-md uppercase text-on-surface-variant block mb-1', 'Estado'));
     var uf = el('select', CAMPO); uf.name = 'uf'; uf.add(new Option('Selecione', ''));
-    Object.keys(cfg.regioes).reduce(function (t, r) { return Number.isInteger(cfg.frete[r]) ? t.concat(cfg.regioes[r]) : t; }, []).sort().forEach(function (u) { uf.add(new Option(u, u)); });
+    Object.keys(cfg.regioes).reduce(function (t, r) { return porCep || Number.isInteger(cfg.frete[r]) ? t.concat(cfg.regioes[r]) : t; }, []).sort().forEach(function (u) { uf.add(new Option(u, u)); });
     uf.onchange = atualizar; lUf.appendChild(uf); end.appendChild(lUf);
+    var caixaFrete = el('div', 'sm:col-span-2 space-y-2'); caixaFrete.style.display = porCep ? '' : 'none'; end.appendChild(caixaFrete);
+    function mostrarOpcoes(texto) {
+      caixaFrete.textContent = '';
+      if (texto) { caixaFrete.appendChild(el('p', 'text-body-sm text-on-surface-variant', texto)); return; }
+      opcoes.forEach(function (o) {
+        var l = el('label', 'flex items-center justify-between gap-3 p-3 rounded-lg border border-surface-container-high cursor-pointer');
+        var esq = el('span', 'flex items-center gap-2'), r = el('input'); r.type = 'radio'; r.name = 'servico'; r.value = o.id; r.required = true; r.checked = o.id === escolhida;
+        r.onchange = function () { escolhida = o.id; atualizar(); };
+        esq.appendChild(r); esq.appendChild(el('span', 'font-semibold', o.nome)); l.appendChild(esq);
+        l.appendChild(el('span', 'text-body-sm text-right', reais(o.precoCents) + ' · até ' + o.prazo + ' dias úteis'));
+        caixaFrete.appendChild(l);
+      });
+    }
+    function cotar() {
+      var n = cep.value.replace(/\D/g, '');
+      if (!porCep || n === ultimoCep) return;
+      ultimoCep = n; opcoes = []; escolhida = ''; atualizar();
+      if (n.length !== 8) { mostrarOpcoes(n ? 'Digite o CEP com 8 números para ver o frete.' : ''); return; }
+      cotando = true; mostrarOpcoes('Calculando o frete...');
+      fetch('/api/public/loja/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep: n, itens: validos().map(function (x) { return { id: x.id, qtd: x.qtd }; }) }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (r) {
+          cotando = false;
+          if (n !== ultimoCep) return;
+          if (!r.ok) { mostrarOpcoes(r.j.error || 'Não foi possível calcular o frete.'); return; }
+          opcoes = r.j.opcoes; escolhida = opcoes.length === 1 ? opcoes[0].id : ''; mostrarOpcoes(); atualizar();
+        })
+        .catch(function () { cotando = false; if (n === ultimoCep) mostrarOpcoes('Não foi possível calcular o frete. Tente de novo.'); });
+    }
+    cep.addEventListener('input', cotar); cep.addEventListener('change', cotar);
     campo(end, 'rua', 'Rua', 'text', 'address-line1', 'sm:col-span-2');
     campo(end, 'numero', 'Número', 'text');
     campo(end, 'complemento', 'Complemento (opcional)', 'text', 'address-line2');
@@ -163,6 +194,7 @@
     function escolha() { var r = f.querySelector('input[name=metodo]:checked'); return r ? r.value : ''; }
     function frete() {
       if (escolha() !== 'envio') return 0;
+      if (porCep) { var o = opcoes.find(function (x) { return x.id === escolhida; }); return o ? o.precoCents : null; }
       var reg = Object.keys(cfg.regioes).find(function (k) { return cfg.regioes[k].indexOf(uf.value) > -1; });
       return reg ? cfg.frete[reg] : null;
     }
@@ -175,7 +207,7 @@
       res.textContent = '';
       var v = frete();
       linha('Produtos', reais(subtotal()));
-      linha(envio ? 'Frete' : 'Retirada', v === null ? 'Selecione o estado' : v === 0 ? 'Grátis' : reais(v));
+      linha(envio ? 'Frete' : 'Retirada', v === null ? (porCep ? (cotando ? 'Calculando...' : opcoes.length ? 'Escolha o envio' : 'Digite o CEP') : 'Selecione o estado') : v === 0 ? 'Grátis' : reais(v));
       linha('Total', reais(subtotal() + (v || 0)), true);
     }
     if (simulando) {
@@ -187,7 +219,9 @@
     }
     atualizar();
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); env.disabled = true; msg.textContent = ''; env.textContent = 'Gerando pagamento...';
+      e.preventDefault();
+      if (porCep && escolha() === 'envio' && frete() === null) { msg.textContent = 'Digite o CEP e escolha o tipo de envio.'; return; }
+      env.disabled = true; msg.textContent = ''; env.textContent = 'Gerando pagamento...';
       var v = f.elements;
       if (simulando) {
         var envio = escolha() === 'envio';
@@ -206,7 +240,7 @@
           idempotencyKey: chaveCompra(), consent: cb.checked, website: isca.value,
           itens: validos().map(function (x) { return { id: x.id, qtd: x.qtd }; }),
           cliente: { nome: v.nome.value, email: v.email.value, telefone: v.telefone.value, documento: v.documento.value },
-          entrega: { metodo: escolha(), cep: v.cep.value, uf: uf.value, rua: v.rua.value, numero: v.numero.value, complemento: v.complemento.value, bairro: v.bairro.value, cidade: v.cidade.value },
+          entrega: { metodo: escolha(), servico: escolhida, cep: v.cep.value, uf: uf.value, rua: v.rua.value, numero: v.numero.value, complemento: v.complemento.value, bairro: v.bairro.value, cidade: v.cidade.value },
         }),
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (r) {
         if (!r.ok) {

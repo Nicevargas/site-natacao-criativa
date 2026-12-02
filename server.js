@@ -64,7 +64,7 @@ app.use('/api', async (req, res, next) => {
   if (!armazenamentoRemotoAtivo() || req.path === '/public/atividade' || req.path === '/public/ultimos') return next();
   // Pedidos e estoque ficam em tabelas próprias: não entram na fila do arquivo do painel.
   const alteraDados = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)
-    && !['/auth/logout', '/public/certificates/verify', '/public/certificates/buscar', '/public/loja/checkout', '/webhooks/asaas'].includes(req.path)
+    && !['/auth/logout', '/public/certificates/verify', '/public/certificates/buscar', '/public/loja/checkout', '/public/loja/frete', '/webhooks/asaas'].includes(req.path)
     && !req.path.startsWith('/admin/loja/pedidos')
     && !req.path.startsWith('/admin/loja/estoque')
     && !req.path.startsWith('/admin/integracoes/testar');
@@ -853,6 +853,7 @@ app.put('/api/admin/store-items/:id', requireAdmin, (req, res) => {
   db.storeItems[idx] = {
     ...db.storeItems[idx],
     ...req.body,
+    ...(req.body?.weightKg !== undefined ? { weightKg: camposLoja(req.body).weightKg } : {}),
     buyUrl: undefined,
     id: req.params.id,
   };
@@ -1290,7 +1291,7 @@ registrarExtras(app, {
   arquivoProfessores: path.join(__dirname, 'dados-antigos', 'professores-cursos.json'),
 });
 
-registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog });
+registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json') });
 registrarIntegracoes(app, { requireAdmin, readDb, writeDb, appendAuditLog, enviarEmail: enviarSmtp });
 
 // Leitura direta do banco Supabase: /api/status, /api/cursos, /api/certificados/:codigo...
