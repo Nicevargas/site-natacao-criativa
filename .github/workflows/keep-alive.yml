@@ -1,0 +1,18 @@
+# Evita que o Supabase (plano gratuito) pause por 7 dias sem uso.
+# Toda chamada em /api/* do site lê o banco antes de responder, então conta como atividade.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: "0 12 */2 * *"   # a cada 2 dias, 12:00 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar a API do site (acorda o banco)
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" --retry 3 --retry-delay 10 https://site-natacao-criativa.vercel.app/api/health)
+          echo "HTTP $code"
+          test "$code" = "200"
