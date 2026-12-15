@@ -98,11 +98,17 @@
   function addLote(l) {
     l = l || {};
     var d = document.createElement('div');
-    d.className = 'nc-lote flex flex-wrap items-center gap-2'; d.dataset.id = l.id || '';
-    d.innerHTML = '<input aria-label="Nome do lote" placeholder="1º Lote" value="' + esc(l.name || '') + '" class="nc-l-nome flex-1 min-w-[120px] ' + CAMPO.replace('w-full ', '') + '"/>' +
-      '<input aria-label="Preço" placeholder="R$ 297" value="' + esc(l.price || '') + '" class="nc-l-preco w-24 ' + CAMPO.replace('w-full ', '') + '"/>' +
-      '<input aria-label="Vagas" type="number" min="0" placeholder="Vagas" value="' + esc(l.max ?? '') + '" class="nc-l-max w-20 ' + CAMPO.replace('w-full ', '') + '"/>' +
-      '<select aria-label="Situação" class="nc-l-st h-10 px-2 rounded-lg bg-surface-container-low text-sm">' + ['programado', 'vigente', 'esgotado', 'encerrado'].map(function (s) { return '<option ' + (s === (l.status || 'programado') ? 'selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+    d.className = 'nc-lote flex flex-wrap items-end gap-2 p-2 rounded-lg border border-outline-variant/40'; d.dataset.id = l.id || '';
+    var C = CAMPO.replace('w-full ', '');
+    function rot(t, h) { return '<label class="flex flex-col text-[11px] text-outline gap-0.5">' + t + h + '</label>'; }
+    d.innerHTML = rot('Nº', '<input aria-label="Número do lote" type="number" min="1" placeholder="1" value="' + esc(l.number || '') + '" class="nc-l-num w-16 ' + C + '"/>') +
+      rot('Nome', '<input aria-label="Nome do lote" placeholder="1º Lote" value="' + esc(l.name || '') + '" class="nc-l-nome min-w-[120px] ' + C + '"/>') +
+      rot('Preço', '<input aria-label="Preço" placeholder="R$ 297" value="' + esc(l.price || '') + '" class="nc-l-preco w-24 ' + C + '"/>') +
+      rot('Vagas', '<input aria-label="Vagas" type="number" min="0" placeholder="Vagas" value="' + esc(l.max ?? '') + '" class="nc-l-max w-20 ' + C + '"/>') +
+      rot('Ocupadas', '<input aria-label="Vagas ocupadas" type="number" min="0" placeholder="0" value="' + esc(l.sold ?? '') + '" class="nc-l-sold w-20 ' + C + '"/>') +
+      rot('Começa em', '<input aria-label="Início" type="date" value="' + esc(l.startsAt || '') + '" class="nc-l-ini ' + C + '"/>') +
+      rot('Termina em', '<input aria-label="Término" type="date" value="' + esc(l.endsAt || '') + '" class="nc-l-fim ' + C + '"/>') +
+      rot('Situação', '<select aria-label="Situação" class="nc-l-st h-10 px-2 rounded-lg bg-surface-container-low text-sm">' + ['programado', 'vigente', 'esgotado', 'encerrado'].map(function (s) { return '<option ' + (s === (l.status || 'programado') ? 'selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') +
       '<button type="button" aria-label="Remover lote" class="p-1 text-error">' + ic('delete', 'text-[18px]') + '</button>';
     d.querySelector('button').onclick = function () { d.remove(); };
     document.getElementById('ncLotes').appendChild(d);
@@ -159,7 +165,7 @@
     return {
       instructors: linhas.map(function (l) { return { name: l.querySelector('.instructor-name').value.trim(), role: l.querySelector('.instructor-role').value.trim(), bio: l.querySelector('.instructor-bio').value.trim() }; }).filter(function (d) { return d.name; }),
       photos: [].map.call(document.querySelectorAll('.nc-galeria-item'), function (d) { return d.dataset.url; }),
-      lots: [].map.call(document.querySelectorAll('.nc-lote'), function (d) { return { id: d.dataset.id, name: d.querySelector('.nc-l-nome').value, price: d.querySelector('.nc-l-preco').value, max: d.querySelector('.nc-l-max').value, status: d.querySelector('.nc-l-st').value }; }),
+      lots: [].map.call(document.querySelectorAll('.nc-lote'), function (d) { return { id: d.dataset.id, number: d.querySelector('.nc-l-num').value, name: d.querySelector('.nc-l-nome').value, price: d.querySelector('.nc-l-preco').value, max: d.querySelector('.nc-l-max').value, sold: d.querySelector('.nc-l-sold').value, startsAt: d.querySelector('.nc-l-ini').value, endsAt: d.querySelector('.nc-l-fim').value, status: d.querySelector('.nc-l-st').value }; }),
       partnerIds: [].map.call(document.querySelectorAll('.nc-pc:checked'), function (c) { return c.value; }),
     };
   };

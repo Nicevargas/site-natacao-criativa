@@ -226,12 +226,17 @@
     }
     if ((c.lots || []).length) {
       m.appendChild(titulo('Lotes'));
+      function dataBr(d) { return d ? d.split('-').reverse().join('/') : ''; }
       c.lots.forEach(function (l) {
         var r = el('div', 'flex justify-between gap-3 py-2 border-b border-surface-container text-body-sm' + (l.status === 'vigente' ? ' font-semibold text-primary' : ' text-on-surface-variant'));
-        r.appendChild(el('span', '', l.name + (l.status === 'vigente' ? ' (atual)' : l.status === 'esgotado' ? ' (esgotado)' : '')));
+        var extra = l.status === 'vigente' ? ' (atual' + (l.restantes != null ? ' · ' + l.restantes + ' vagas' : '') + (l.endsAt ? ' · até ' + dataBr(l.endsAt) : '') + ')'
+          : l.status === 'esgotado' ? ' (esgotado)' : l.status === 'encerrado' ? ' (encerrado)'
+          : (l.startsAt ? ' (abre em ' + dataBr(l.startsAt) + ')' : ' (em breve)');
+        r.appendChild(el('span', '', l.name + extra));
         r.appendChild(el('span', '', l.price));
         m.appendChild(r);
       });
+      if (c.listaDeEspera) m.appendChild(el('p', 'text-body-sm text-on-surface-variant mt-2', 'Os lotes acabaram. Deixe seu contato abaixo para entrar na lista de espera.'));
     }
     var apoio = (parceiros || []).filter(function (p) { return (c.partnerIds || []).indexOf(p.id) > -1 && p.logoUrl; });
     if (apoio.length) {
