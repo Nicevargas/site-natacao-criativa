@@ -30,6 +30,7 @@ import { criarEstadoRemoto } from './lib/remoteState.js';
 import { enviarSmtp, registrarLoja } from './lib/loja.js';
 import { carregarIntegracoes, registrarIntegracoes } from './lib/integracoes.js';
 import { registrarClube } from './lib/clube.js';
+import { registrarPaginas } from './lib/paginas.js';
 import { ErroDeAgenda, montarAgenda } from './lib/agenda.js';
 import { camposCertificado, camposCurso, camposLoja, camposPessoa, comFotosExtras, contatoCertificado, cpfValido, dadosCertificado, registrarExtras } from './lib/extras.js';
 import {
@@ -173,6 +174,8 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
   });
 }
 
+registrarPaginas(app, { rootDir: __dirname, readDb });
+
 // Suporte com a foca mascote
 app.get('/mascote/widget.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'mascote', 'widget.js'));
@@ -241,6 +244,10 @@ app.get('/dados/painel-loja.js', (req, res) => {
 app.get('/dados/solucoes.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'solucoes.js'));
 });
+app.get('/dados/conteudos.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'conteudos.js'));
+});
+
 app.get('/dados/clube.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'clube.js'));
 });

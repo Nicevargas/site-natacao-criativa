@@ -15,7 +15,7 @@
     img.src = p.logoUrl; img.alt = p.name || 'Parceiro'; img.loading = 'lazy';
     img.style.cssText = 'height:' + altura + 'px;max-width:110px';
     if (!linkSeguro(p.url)) return img;
-    var a = el('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.title = p.name || ''; a.appendChild(img);
+    var a = el('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = p.name || ''; a.appendChild(img);
     return a;
   }
   function parceiros(lista) {
@@ -230,7 +230,7 @@
     itens.forEach(function (x) {
       if (!linkSeguro(x.url)) return;
       var a = el('a', 'group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow');
-      a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
+      a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       var capa = el('div', 'aspect-video bg-surface-container-low overflow-hidden');
       if (x.image) { var i = el('img', 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; capa.appendChild(i); }
       a.appendChild(capa);
@@ -454,19 +454,19 @@
   }
 
   // ---------- caminhos: Profissionais, Gestores, Famílias e Alunos ----------
-  var TREINOS_PADRAO = 'https://play.google.com/store/apps/details?id=com.natacaocriativa.treinos';
+  var AQUAGENDA_PADRAO = 'https://aquagenda.plataformaeducar.net/p/renato-simon#/site';
   function caminhos(settings) {
     var s = settings || {};
-    var agenda = linkSeguro(s.aquagendaUrl), treinos = linkSeguro(s.treinosUrl) || TREINOS_PADRAO;
+    var agenda = linkSeguro(s.aquagendaUrl) || AQUAGENDA_PADRAO;
     var destinos = {
       'Profissionais': { href: '/formacoes', texto: 'Quero me atualizar' },
       'Gestores': { href: '/solucoes#diagnostico', texto: 'Fazer o diagnóstico grátis' },
-      'Famílias': { href: agenda || '/atendimento', texto: agenda ? 'Agendar uma aula' : 'Falar sobre aulas', fora: !!agenda },
-      'Alunos': { href: treinos, texto: 'Ver os treinos', fora: true },
+      'Famílias': { href: agenda, texto: 'Agendar uma aula', fora: true },
+      'Alunos': { href: '/treinos', texto: 'Ver os treinos' },
     };
     function aplicar(a, d, trocaTexto) {
       a.href = d.href;
-      if (d.fora) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+      if (d.fora) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
       if (trocaTexto) trocaTexto(d.texto);
     }
     if (location.pathname === '/' || location.pathname === '/mobile') {
@@ -624,4 +624,21 @@
       l.insertAdjacentElement('afterend', a);
     });
   }).catch(function () {});
+})();
+
+// Menu: Treinos, Produtos e Sobre em todas as páginas
+(function () {
+  var lojas = document.querySelectorAll('a[data-path="loja"]');
+  [['treinos', '/treinos', 'fitness_center', 'Treinos'], ['produtos', '/produtos', 'apps', 'Produtos'], ['sobre', '/sobre', 'waves', 'Sobre']].reverse().forEach(function (it) {
+    [].forEach.call(lojas, function (l) {
+      if (document.querySelector('a[data-path="' + it[0] + '"]')) return;
+      var a = l.cloneNode(true);
+      a.setAttribute('data-path', it[0]); a.href = it[1];
+      a.className = a.className.replace(/\b(bg-primary-container|font-bold|shadow-sm)\b/g, '').replace(/\btext-on-primary\b(?!\/)/, 'text-on-primary/70 hover:text-on-primary hover:bg-on-secondary-fixed-variant');
+      var icone = a.querySelector('.material-symbols-outlined'); if (icone) icone.textContent = it[2];
+      var rot = a.querySelector('.sidebar-label') || a.querySelector('span:last-child');
+      if (rot && rot !== icone) rot.textContent = it[3];
+      l.insertAdjacentElement('afterend', a);
+    });
+  });
 })();

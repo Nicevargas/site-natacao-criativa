@@ -213,20 +213,6 @@
             </button>
           </form>
 
-          <!-- Acesso Inicial / Aviso de Configuração -->
-          <div id="demoHelperBox" class="mt-6 p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs text-on-surface-variant leading-relaxed">
-              <strong id="helperTitle" class="text-on-secondary-fixed block">Acesso inicial padrão:</strong>
-              <span id="helperSubtitle">admin@natacaocriativa.com.br · Natacao@2025</span>
-            </div>
-            <button
-              type="button"
-              id="fillDemoBtn"
-              class="px-3 py-2 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-primary font-display font-bold text-xs whitespace-nowrap shrink-0 transition-colors"
-            >
-              Preencher dados
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -247,15 +233,12 @@
       var submitBtn = document.getElementById('submitBtn');
       var submitBtnLabel = document.getElementById('submitBtnLabel');
       var submitBtnIcon = document.getElementById('submitBtnIcon');
-      var fillDemoBtn = document.getElementById('fillDemoBtn');
       var authModeTabs = document.getElementById('authModeTabs');
       var passwordFieldWrap = document.getElementById('passwordFieldWrap');
       var rememberWrap = document.getElementById('rememberWrap');
       var authProviderText = document.getElementById('authProviderText');
       var loginForm = document.getElementById('loginForm');
       var newPasswordForm = document.getElementById('newPasswordForm');
-      var helperTitle = document.getElementById('helperTitle');
-      var helperSubtitle = document.getElementById('helperSubtitle');
 
       var authMode = 'password';
       var sbClient = null;
@@ -346,9 +329,6 @@
           });
           authModeTabs.classList.remove('hidden');
           authProviderText.textContent = 'Supabase Auth ativo · RLS + Sessão HttpOnly';
-          helperTitle.textContent = 'Autenticação via Supabase Auth';
-          helperSubtitle.textContent = 'Use um usuário cadastrado no Supabase Auth com papel admin, coordinator ou editor.';
-          fillDemoBtn.classList.add('hidden');
 
           // Check URL callback (Magic Link or Password Recovery)
           var hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
@@ -379,12 +359,6 @@
         var isPwd = passEl.type === 'password';
         passEl.type = isPwd ? 'text' : 'password';
         toggleIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
-      });
-
-      fillDemoBtn.addEventListener('click', function () {
-        emailEl.value = 'admin@natacaocriativa.com.br';
-        passEl.value = 'Natacao@2025';
-        errorBox.classList.add('hidden');
       });
 
       newPasswordForm.addEventListener('submit', async function (e) {

@@ -330,13 +330,14 @@
   window.ncLinksSite = function () {
     var s = state.settings || {};
     var o = abrirJanela('Links de Famílias e Alunos', '<form class="space-y-4">' +
-      field('aquagendaUrl', 'Link do seu AquAgenda (botão de Famílias)', s.aquagendaUrl || '', false, 'url') +
-      field('treinosUrl', 'Link dos treinos (botão de Alunos)', s.treinosUrl || 'https://play.google.com/store/apps/details?id=com.natacaocriativa.treinos', false, 'url') +
+      field('aquagendaUrl', 'Link do AquAgenda (botão de Famílias)', s.aquagendaUrl || 'https://aquagenda.plataformaeducar.net/p/renato-simon#/site', false, 'url') +
+      field('treinosUrl', 'Treinos no Google Play (página /treinos)', s.treinosUrl || 'https://play.google.com/store/apps/details?id=com.natacaocriativa.treinos', false, 'url') +
+      field('appStoreUrl', 'Treinos na App Store (página /treinos)', s.appStoreUrl || 'https://apps.apple.com/br/app/nata%C3%A7%C3%A3o-criativa-treinos/id6820528444', false, 'url') +
       '<div class="flex justify-end"><button class="' + BTN_PRIM + '">Salvar</button></div></form>');
     o.querySelector('form').onsubmit = async function (e) {
       e.preventDefault();
       try {
-        await api('/api/admin/site-links', { method: 'PUT', body: JSON.stringify({ aquagendaUrl: e.target.aquagendaUrl.value, treinosUrl: e.target.treinosUrl.value }) });
+        await api('/api/admin/site-links', { method: 'PUT', body: JSON.stringify({ aquagendaUrl: e.target.aquagendaUrl.value, treinosUrl: e.target.treinosUrl.value, appStoreUrl: e.target.appStoreUrl.value }) });
         fecharJanela(); showToast('Links salvos.'); await loadOverview();
       } catch (err) { showToast(err.message, 'error'); }
     };
