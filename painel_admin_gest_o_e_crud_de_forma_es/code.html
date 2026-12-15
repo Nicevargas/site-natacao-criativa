@@ -1516,7 +1516,7 @@
         html = selectField('channel', 'Canal', ['podcast', 'video', 'artigo', 'ebook', 'planilha'], c.channel) +
           field('title', 'Título', c.title, true) + textareaField('summary', 'Resumo', c.summary) +
           field('badgeMeta', 'Metadado (ex: 48 min)', c.badgeMeta) + field('externalUrl', 'Link', c.externalUrl) +
-          checkbox('published', 'Publicado', c.published);
+          checkbox('published', 'Publicado', c.published) + '<br/>' + checkbox('gated', 'Pedir cadastro (nome, e-mail, telefone e Instagram) antes de liberar', c.gated !== false);
       } else if (type === 'store') {
         var s = id ? state.storeItems.find(function (x) { return x.id === id; }) : { category: 'ebook', title: '', summary: '', price: 'R$ 47', delivery: 'Entrega imediata por e-mail', badge: 'Digital', active: true };
         title.textContent = id ? 'Editar Material da Loja' : 'Novo Material da Loja';

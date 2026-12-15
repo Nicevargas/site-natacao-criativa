@@ -31,6 +31,7 @@ import { enviarSmtp, registrarLoja } from './lib/loja.js';
 import { carregarIntegracoes, registrarIntegracoes } from './lib/integracoes.js';
 import { registrarClube } from './lib/clube.js';
 import { registrarPaginas } from './lib/paginas.js';
+import { registrarConteudos, conteudoPublico } from './lib/conteudos.js';
 import { ErroDeAgenda, montarAgenda } from './lib/agenda.js';
 import { camposCertificado, camposCurso, camposLoja, camposPessoa, comFotosExtras, contatoCertificado, cpfValido, dadosCertificado, registrarExtras } from './lib/extras.js';
 import {
@@ -175,6 +176,7 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
 }
 
 registrarPaginas(app, { rootDir: __dirname, readDb });
+registrarConteudos(app, { readDb, writeDb, appendAuditLog });
 
 // Suporte com a foca mascote
 app.get('/mascote/widget.js', (req, res) => {
@@ -483,6 +485,8 @@ app.get('/api/public/site', (req, res) => {
   const site = getPublicSnapshot(readDb());
   // A compra acontece só na loja deste site: nenhum link externo de compra sai daqui.
   site.storeItems = comFotosExtras(site.storeItems.map(({ buyUrl, ...item }) => item), path.join(__dirname, 'dados-antigos', 'loja-fotos-extras.json'));
+  // Conteúdos com cadastro não mostram o link: ele só vem depois do cadastro
+  site.contents = (site.contents || []).map(conteudoPublico);
   if (site.settings) {
     // Cupons e regras do Clube só saem pela rota do Clube, que esconde os códigos de quem não tem acesso
     const { lojaEstoqueMinimo, clube, ...configPublica } = site.settings;
@@ -817,6 +821,7 @@ app.post('/api/admin/contents', requireAdmin, (req, res) => {
     externalUrl: String(b.externalUrl || '/conteudos').trim(),
     ctaLabel: String(b.ctaLabel || 'Acessar').trim(),
     published: b.published !== false,
+    gated: b.gated !== false,
     updatedAt: new Date().toISOString(),
   };
   db.contents = db.contents || [];
@@ -1286,6 +1291,9 @@ app.get('/api/admin/export/:resource', requireAdmin, (req, res) => {
   } else if (resource === 'inquiries') {
     headers = ['Nome', 'Email', 'Perfil', 'Assunto', 'Status', 'Mensagem', 'Data'];
     rows = (db.inquiries || []).map((i) => [i.name, i.email, i.profileType, i.subject, i.status, i.message, i.createdAt]);
+  } else if (resource === 'conteudo-leads') {
+    headers = ['Nome', 'Email', 'Telefone', 'Instagram', 'Conteudo', 'Formato', 'ReceberNovidades', 'VersaoTermo', 'Origem', 'Data'];
+    rows = (db.contentLeads || []).map((l) => [l.nome, l.email, l.telefone, l.instagram, l.contentTitle, l.channel, l.consentComunicacao ? 'sim' : 'nao', l.termoVersao, l.origem, l.criadoEm]);
   } else if (resource === 'certificates') {
     headers = ['Codigo', 'Aluno', 'Formacao', 'CargaHoraria', 'Valido', 'Emissao'];
     rows = (db.certificates || []).map((c) => [c.validationCode, c.recipientName, c.courseTitle, c.workloadHours, c.isValid, c.issuedAt]);
@@ -1293,7 +1301,8 @@ app.get('/api/admin/export/:resource', requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Recurso de exportação inválido.' });
   }
 
-  const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  // texto que começa com = + - @ vira fórmula no Excel: ganha um apóstrofo na frente
+  const escapeCsv = (val) => `"${String(val ?? '').replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`;
   const csv = [headers.map(escapeCsv).join(','), ...rows.map((r) => r.map(escapeCsv).join(','))].join('\n');
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');

@@ -112,7 +112,7 @@
     } else {
       preco.appendChild(el('span', 'text-label-caps font-label-caps text-on-surface-variant uppercase block', encerrado ? 'Status' : 'Investimento'));
       preco.appendChild(el('span', 'text-on-secondary-fixed font-headline-sm text-headline-sm', encerrado ? 'Inscrições encerradas' : (c.priceFormatted || 'Consulte')));
-      var obs = c.installmentInfo || c.lotSummary;
+      var obs = c.installmentInfo || ((c.lots || []).length ? c.lotSummary : '');
       if (obs && !encerrado) preco.appendChild(el('span', 'text-label-caps font-label-caps text-on-surface-variant block', obs));
     }
     pe.appendChild(preco);
