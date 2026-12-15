@@ -8,6 +8,7 @@ import {
   createSessionToken,
   extractSessionFromRequest,
   hashPassword,
+  registerAccessDeniedHook,
   registerUsersResolver,
   requireAdmin,
   verifyPassword,
@@ -26,6 +27,7 @@ import {
   usarArmazenamentoRemoto,
   writeDb,
 } from './lib/store.js';
+import { filtrarResumo, NOME_DO_PAPEL } from './lib/permissoes.js';
 import { criarEstadoRemoto } from './lib/remoteState.js';
 import { enviarSmtp, registrarLoja } from './lib/loja.js';
 import { carregarIntegracoes, registrarIntegracoes } from './lib/integracoes.js';
@@ -52,6 +54,24 @@ ensureDataFile();
 // Com SUPABASE_SERVICE_ROLE_KEY configurada, os dados do painel ficam guardados no Supabase.
 usarArmazenamentoRemoto(criarEstadoRemoto());
 registerUsersResolver(() => readDb().users || []);
+// Tentativa de abrir/alterar algo sem permissão fica no histórico (no máximo 1 aviso por minuto por pessoa e rota)
+const ultimosAvisosDeNegado = new Map();
+registerAccessDeniedHook((pessoa, req, motivo) => {
+  const chave = `${pessoa.email}|${req.method}|${String(req.originalUrl || '').split('?')[0]}`;
+  const agora = Date.now();
+  if (agora - (ultimosAvisosDeNegado.get(chave) || 0) < 60000) return;
+  ultimosAvisosDeNegado.set(chave, agora);
+  if (ultimosAvisosDeNegado.size > 500) ultimosAvisosDeNegado.clear();
+  const db = readDb();
+  appendAuditLog(
+    db,
+    pessoa,
+    'denied',
+    'permissoes',
+    `Acesso negado (${NOME_DO_PAPEL[pessoa.role] || pessoa.role}): ${req.method} ${String(req.originalUrl || '').split('?')[0]}. ${motivo}`
+  );
+  writeDb(db);
+});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -253,6 +273,9 @@ app.get('/dados/conteudos.js', (req, res) => {
 app.get('/dados/clube.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'clube.js'));
 });
+app.get('/dados/painel-permissoes.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'painel-permissoes.js'));
+});
 app.get('/dados/painel-clube.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-clube.js'));
 });
@@ -434,7 +457,7 @@ app.get('/api/auth/me', (req, res) => {
         id: session.sub,
         email: session.email,
         name: session.name,
-        role: session.role,
+        role: matchedUser?.role || session.role,
         title: matchedUser?.title || 'Equipe Administrativa',
         active: true,
         authProvider: 'supabase',
@@ -594,7 +617,7 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
   const totalEnrolled = courses.reduce((acc, c) => acc + Number(c.enrolledCount || 0), 0);
   const fillRate = totalCapacity > 0 ? ((totalEnrolled / totalCapacity) * 100).toFixed(1) : '0.0';
 
-  res.json({
+  res.json(filtrarResumo(req.adminUser.role, {
     kpis: {
       totalCourses: courses.length,
       openCourses: openCourses.length,
@@ -620,7 +643,7 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
     settings: db.settings,
     privacyPolicy: db.privacyPolicy,
     auditLogs: db.auditLogs || [],
-  });
+  }));
 });
 
 // --- COURSES CRUD ---
@@ -1106,6 +1129,17 @@ app.put('/api/admin/users/:id', requireAdmin, async (req, res) => {
 
   const prev = db.users[idx];
   const { name, role, title, active, password } = req.body || {};
+  // Nunca deixar o site sem nenhum administrador ativo
+  const deixariaDeSerAdminAtivo =
+    prev.role === 'admin' &&
+    prev.active !== false &&
+    ((role && role !== 'admin') || active === false);
+  if (deixariaDeSerAdminAtivo) {
+    const outrosAdmins = (db.users || []).filter((u) => u.id !== prev.id && u.role === 'admin' && u.active !== false);
+    if (!outrosAdmins.length) {
+      return res.status(400).json({ error: 'Precisa existir pelo menos um administrador ativo. Crie outro antes de mudar este.' });
+    }
+  }
   const updated = {
     ...prev,
     name: name !== undefined ? String(name).trim() : prev.name,
@@ -1147,8 +1181,15 @@ app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Você não pode excluir seu próprio usuário logado.' });
   }
   const db = readDb();
+  const alvo = (db.users || []).find((u) => u.id === req.params.id);
+  if (alvo && alvo.role === 'admin' && alvo.active !== false) {
+    const outros = (db.users || []).filter((u) => u.id !== alvo.id && u.role === 'admin' && u.active !== false);
+    if (!outros.length) {
+      return res.status(400).json({ error: 'Precisa existir pelo menos um administrador ativo.' });
+    }
+  }
   db.users = (db.users || []).filter((u) => u.id !== req.params.id);
-  appendAuditLog(db, req.adminUser, 'deleted', 'users', `Usuário removido (${req.params.id}).`);
+  appendAuditLog(db, req.adminUser, 'deleted', 'users', `Usuário removido: ${alvo ? `${alvo.name} (${alvo.role})` : req.params.id}.`);
   writeDb(db);
   res.json({ ok: true });
 });
