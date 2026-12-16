@@ -197,12 +197,12 @@
             </div>
             <div>
               <label for="newPasswordInput" class="block text-xs font-display font-bold uppercase tracking-wide text-on-surface-variant mb-1.5">
-                Nova Senha (mín. 6 caracteres)
+                Nova Senha (mín. 8 caracteres)
               </label>
               <input
                 id="newPasswordInput"
                 type="password"
-                minlength="6"
+                minlength="8"
                 required
                 placeholder="Digite a nova senha"
                 class="w-full h-12 px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-sm outline-none focus:ring-2 focus:ring-primary"
@@ -244,7 +244,27 @@
       var sbClient = null;
       var sbConfigured = false;
 
+      // Mensagens do Supabase vêm em inglês
+      function emPortugues(msg) {
+        var m = String(msg || '');
+        var regras = [
+          [/invalid login credentials/i, 'E-mail ou senha incorretos. Se não lembra a senha, use "Redefinir Senha".'],
+          [/email not confirmed/i, 'Este e-mail ainda não foi confirmado. Abra o e-mail de confirmação ou fale com o administrador.'],
+          [/otp_expired|link is invalid|has expired|token has expired/i, 'Este link venceu ou já foi usado. Peça um novo e abra o e-mail mais recente.'],
+          [/signups not allowed|user not found/i, 'Não existe conta com este e-mail. Confira o endereço ou fale com o administrador.'],
+          [/rate limit|for security purposes|only request this after|too many requests/i, 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'],
+          [/address not authorized|error sending|smtp/i, 'O site não conseguiu enviar o e-mail. Avise o administrador para conferir o envio de e-mails.'],
+          [/should be different/i, 'A nova senha precisa ser diferente da anterior.'],
+          [/password should|weak password|password is known/i, 'Senha fraca. Use pelo menos 8 caracteres e evite senhas comuns.'],
+          [/auth session missing/i, 'O link de redefinição venceu. Peça um novo.'],
+          [/failed to fetch|network/i, 'Sem conexão com o servidor. Confira a internet e tente de novo.']
+        ];
+        for (var i = 0; i < regras.length; i++) if (regras[i][0].test(m)) return regras[i][1];
+        return m;
+      }
+
       function showError(msg) {
+        msg = emPortugues(msg);
         successBox.classList.add('hidden');
         errorMsg.textContent = msg;
         errorBox.classList.remove('hidden');
@@ -320,6 +340,9 @@
         var cfg = await cfgRes.json();
         if (cfg.supabaseConfigured && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) {
           sbConfigured = true;
+          // Lido ANTES de criar o cliente: o Supabase apaga o token do endereço ao iniciar
+          var hashInicial = window.location.hash || '';
+          var buscaInicial = window.location.search || '';
           sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
             auth: {
               persistSession: true,
@@ -331,8 +354,10 @@
           authProviderText.textContent = 'Supabase Auth ativo · RLS + Sessão HttpOnly';
 
           // Check URL callback (Magic Link or Password Recovery)
-          var hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+          var hashParams = new URLSearchParams(hashInicial.replace(/^#/, ''));
           var isRecovery = hashParams.get('type') === 'recovery';
+          var erroDoLink = hashParams.get('error_code') || hashParams.get('error_description');
+          if (erroDoLink) showError(erroDoLink);
           var sessionRes = await sbClient.auth.getSession();
           var activeSession = sessionRes && sessionRes.data ? sessionRes.data.session : null;
 
@@ -340,9 +365,13 @@
             loginForm.classList.add('hidden');
             authModeTabs.classList.add('hidden');
             newPasswordForm.classList.remove('hidden');
-          } else if (activeSession && activeSession.access_token && (window.location.hash.indexOf('access_token=') !== -1 || window.location.search.indexOf('code=') !== -1)) {
-            await exchangeSupabaseSession(activeSession.access_token);
-            return;
+          } else if (activeSession && activeSession.access_token && (hashInicial.indexOf('access_token=') !== -1 || buscaInicial.indexOf('code=') !== -1)) {
+            try {
+              await exchangeSupabaseSession(activeSession.access_token);
+              return;
+            } catch (erroEntrada) {
+              showError(erroEntrada.message);
+            }
           }
         } else {
           authProviderText.textContent = 'Sessão local ativa (defina SUPABASE_URL e SUPABASE_ANON_KEY para Supabase Auth)';
@@ -395,7 +424,7 @@
             if (authMode === 'magic') {
               var otpRes = await sbClient.auth.signInWithOtp({
                 email: email,
-                options: { emailRedirectTo: window.location.origin + '/admin/login' }
+                options: { emailRedirectTo: window.location.origin + '/admin/login', shouldCreateUser: false }
               });
               if (otpRes.error) throw otpRes.error;
               showSuccess('Link mágico enviado! Verifique a caixa de entrada de ' + email + '.');
