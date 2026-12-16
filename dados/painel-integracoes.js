@@ -120,6 +120,15 @@
       var g = t.dataset.testar;
       t.disabled = true; resultado(g === 'melhorenvio' ? 'frete' : g, true, 'Testando...');
       try {
+        if (g === 'clubecerto') {
+          // O teste usa o que está salvo: antes de testar, salva o que foi digitado
+          var corpoCc = {};
+          new FormData(t.closest('form')).forEach(function (v, k) { corpoCc[k] = v; });
+          estado = await api('/api/admin/integracoes', { method: 'PUT', body: JSON.stringify(corpoCc) });
+          desenhar();
+          t = alvo.querySelector('[data-testar="clubecerto"]');
+          t.disabled = true; resultado(g, true, 'Salvo. Testando...');
+        }
         var r = await api('/api/admin/integracoes/testar/' + g, { method: 'POST' });
         if (g === 'melhorenvio') { resultado('frete', true, 'Funcionando! Exemplo até São Paulo/SP: ' + r.exemplo); t.disabled = false; return; }
         if (g === 'clubecerto') { resultado(g, true, 'Conectado ao Clube Certo (' + (r.ambiente === 'producao' ? 'real' : 'teste') + ')' + (r.empresa ? ', empresa ' + r.empresa : ', mas sem o ID da empresa: preencha o campo ID') + '. Produtos do contrato: ' + (r.produtos.join(', ') || 'nenhum listado') + '.'); t.disabled = false; return; }
