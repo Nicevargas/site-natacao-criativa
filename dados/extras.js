@@ -561,8 +561,9 @@
     });
     cima.appendChild(info);
     corpo.appendChild(cima);
-    var b = el('a', 'w-full py-3 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-center font-label-lg text-label-lg font-bold transition-colors shadow-sm', 'Ver detalhes');
-    b.href = '/formacoes?curso=' + encodeURIComponent(c.id);
+    var b = el('a', 'w-full py-3 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-center font-label-lg text-label-lg font-bold transition-colors shadow-sm', c.plataformaUrl ? 'Ver na plataforma' : 'Ver detalhes');
+    if (c.plataformaUrl) { b.href = c.plataformaUrl; b.target = '_blank'; b.rel = 'noopener'; }
+    else b.href = '/formacoes?curso=' + encodeURIComponent(c.id);
     corpo.appendChild(b);
     a.appendChild(corpo);
     return a;
