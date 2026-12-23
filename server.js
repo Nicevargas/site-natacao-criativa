@@ -171,8 +171,9 @@ app.get(['/admin', '/painel', '/gestao'], (req, res) => {
   res.sendFile(path.join(__dirname, 'painel_admin_gest_o_e_crud_de_forma_es', 'code.html'));
 });
 
+// A página antiga de cursos (com valores de exemplo) foi substituída pelo catálogo oficial
 app.get(['/cursos', '/workshops', '/palestras'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'cursos_palestras_e_workshops_nata_o_criativa', 'code.html'));
+  res.redirect(301, '/formacoes');
 });
 
 app.get(['/privacidade', '/politica-de-privacidade', '/termos'], (req, res) => {
