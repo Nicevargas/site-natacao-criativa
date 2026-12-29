@@ -35,6 +35,8 @@ import { registrarClube } from './lib/clube.js';
 import { registrarPaginas } from './lib/paginas.js';
 import { registrarAtividades } from './lib/atividades.js';
 import { registrarVagas } from './lib/vagas.js';
+import { registrarMapaEducativos } from './lib/educativos-mapa.js';
+import { carregarTreinos } from './lib/treinos.js';
 import { registrarConteudos, conteudoPublico } from './lib/conteudos.js';
 import { ErroDeAgenda, montarAgenda } from './lib/agenda.js';
 import { camposCertificado, camposCurso, camposLoja, camposPessoa, comFotosExtras, contatoCertificado, cpfValido, dadosCertificado, registrarExtras } from './lib/extras.js';
@@ -198,7 +200,8 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
   });
 }
 
-registrarPaginas(app, { rootDir: __dirname, readDb, arquivosTreinos: { ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), niveis: { 1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), 2: path.join(__dirname, 'dados-antigos', 'treinos-nivel2.json'), 3: path.join(__dirname, 'dados-antigos', 'treinos-nivel3.json'), 4: path.join(__dirname, 'dados-antigos', 'treinos-nivel4.json'), 5: path.join(__dirname, 'dados-antigos', 'treinos-nivel5.json') }, zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json'), videos: path.join(__dirname, 'dados-antigos', 'educativos-videos.json') } });
+const arquivosTreinos = { ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), niveis: { 1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), 2: path.join(__dirname, 'dados-antigos', 'treinos-nivel2.json'), 3: path.join(__dirname, 'dados-antigos', 'treinos-nivel3.json'), 4: path.join(__dirname, 'dados-antigos', 'treinos-nivel4.json'), 5: path.join(__dirname, 'dados-antigos', 'treinos-nivel5.json') }, zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json'), videos: path.join(__dirname, 'dados-antigos', 'educativos-videos.json'), mapa: path.join(__dirname, 'dados-antigos', 'educativos-mapa.json') };
+registrarPaginas(app, { rootDir: __dirname, readDb, arquivosTreinos });
 registrarConteudos(app, { readDb, writeDb, appendAuditLog });
 
 // Suporte com a foca mascote
@@ -285,6 +288,9 @@ app.get('/dados/painel-permissoes.js', (req, res) => {
 });
 app.get('/dados/painel-clube.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-clube.js'));
+});
+app.get('/dados/painel-educativos.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'painel-educativos.js'));
 });
 app.get('/dados/painel-vagas.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-vagas.js'));
@@ -1377,6 +1383,7 @@ registrarExtras(app, {
 
 registrarAtividades(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarVagas(app, { requireAdmin, readDb, writeDb, appendAuditLog });
+registrarMapaEducativos(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivos: arquivosTreinos, carregar: () => carregarTreinos(arquivosTreinos) });
 const clube = registrarClube(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json'), outrosAvisos: clube.avisoAsaas });
 registrarIntegracoes(app, { requireAdmin, readDb, writeDb, appendAuditLog, enviarEmail: enviarSmtp });
