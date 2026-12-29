@@ -36,6 +36,7 @@ import { registrarPaginas } from './lib/paginas.js';
 import { registrarAtividades } from './lib/atividades.js';
 import { registrarVagas } from './lib/vagas.js';
 import { registrarContas } from './lib/contas.js';
+import { registrarTurma } from './lib/turma.js';
 import { registrarMapaEducativos } from './lib/educativos-mapa.js';
 import { carregarTreinos } from './lib/treinos.js';
 import { registrarConteudos, conteudoPublico } from './lib/conteudos.js';
@@ -1388,6 +1389,7 @@ registrarExtras(app, {
 registrarAtividades(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarVagas(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarContas(app, { requireAdmin, readDb, writeDb, appendAuditLog });
+registrarTurma(app, { readDb, writeDb, carregar: () => carregarTreinos(arquivosTreinos) });
 registrarMapaEducativos(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivos: arquivosTreinos, carregar: () => carregarTreinos(arquivosTreinos) });
 const clube = registrarClube(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json'), outrosAvisos: clube.avisoAsaas });
