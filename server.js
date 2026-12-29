@@ -196,7 +196,7 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
   });
 }
 
-registrarPaginas(app, { rootDir: __dirname, readDb, arquivosTreinos: { ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), nivel1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json') } });
+registrarPaginas(app, { rootDir: __dirname, readDb, arquivosTreinos: { ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), niveis: { 1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), 2: path.join(__dirname, 'dados-antigos', 'treinos-nivel2.json'), 3: path.join(__dirname, 'dados-antigos', 'treinos-nivel3.json'), 4: path.join(__dirname, 'dados-antigos', 'treinos-nivel4.json'), 5: path.join(__dirname, 'dados-antigos', 'treinos-nivel5.json') }, zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json') } });
 registrarConteudos(app, { readDb, writeDb, appendAuditLog });
 
 // Suporte com a foca mascote
