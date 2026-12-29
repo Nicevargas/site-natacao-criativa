@@ -201,7 +201,7 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
   });
 }
 
-const arquivosTreinos = { ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), niveis: { 1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), 2: path.join(__dirname, 'dados-antigos', 'treinos-nivel2.json'), 3: path.join(__dirname, 'dados-antigos', 'treinos-nivel3.json'), 4: path.join(__dirname, 'dados-antigos', 'treinos-nivel4.json'), 5: path.join(__dirname, 'dados-antigos', 'treinos-nivel5.json') }, zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json'), videos: path.join(__dirname, 'dados-antigos', 'educativos-videos.json'), mapa: path.join(__dirname, 'dados-antigos', 'educativos-mapa.json') };
+const arquivosTreinos = { app: path.join(__dirname, 'dados-antigos', 'programa-nc-app.json'), ciclo: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json'), niveis: { 1: path.join(__dirname, 'dados-antigos', 'treinos-nivel1.json'), 2: path.join(__dirname, 'dados-antigos', 'treinos-nivel2.json'), 3: path.join(__dirname, 'dados-antigos', 'treinos-nivel3.json'), 4: path.join(__dirname, 'dados-antigos', 'treinos-nivel4.json'), 5: path.join(__dirname, 'dados-antigos', 'treinos-nivel5.json') }, zonas: path.join(__dirname, 'dados-antigos', 'treinos-zonas.json'), videos: path.join(__dirname, 'dados-antigos', 'educativos-videos.json'), mapa: path.join(__dirname, 'dados-antigos', 'educativos-mapa.json') };
 registrarPaginas(app, { rootDir: __dirname, readDb, arquivosTreinos });
 registrarConteudos(app, { readDb, writeDb, appendAuditLog });
 
