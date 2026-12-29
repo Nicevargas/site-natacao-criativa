@@ -336,27 +336,28 @@
   }
 })();
 
-// Menu lateral: garante o item "Vagas" (Banco de Vagas) em todas as páginas que ainda não o têm
+// Menu lateral: garante os itens novos (Treinos, Produtos, Sobre, Vagas e Minha área) em todas as páginas que ainda não os têm
 (function () {
+  var ITENS = [['treinos', '/treinos', 'fitness_center', 'Treinos'], ['produtos', '/produtos', 'apps', 'Produtos'], ['sobre', '/sobre', 'waves', 'Sobre'], ['oportunidades', '/oportunidades', 'work', 'Vagas'], ['minha-area', '/minha-area', 'account_circle', 'Minha área']];
   function addVagas() {
     var nav = document.querySelector('#sidebar nav');
-    if (!nav || nav.querySelector('a[data-path="oportunidades"]')) return;
-    var loja = nav.querySelector('a[data-path="loja"]');
+    if (!nav) return;
+    var loja = nav.querySelector('a[href="/loja"]');
     if (!loja) return;
     var modelo = [].slice.call(nav.querySelectorAll('a')).filter(function (a) { return a.className.indexOf('bg-primary-container') < 0; })[0] || loja;
-    var a = document.createElement('a');
-    a.className = modelo.className;
-    a.setAttribute('data-path', 'oportunidades');
-    a.setAttribute('href', '/oportunidades');
-    a.setAttribute('title', 'Vagas');
-    a.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">work</span><span class="sidebar-label truncate">Vagas</span>';
-    loja.insertAdjacentElement('afterend', a);
-    var m = a.cloneNode(false);
-    m.setAttribute('data-path', 'minha-area');
-    m.setAttribute('href', '/minha-area');
-    m.setAttribute('title', 'Minha área');
-    m.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">account_circle</span><span class="sidebar-label truncate">Minha área</span>';
-    a.insertAdjacentElement('afterend', m);
+    var anterior = loja;
+    ITENS.forEach(function (it) {
+      var ja = nav.querySelector('a[href="' + it[1] + '"]');
+      if (ja) { anterior = ja; return; }
+      var a = document.createElement('a');
+      a.className = modelo.className;
+      a.setAttribute('data-path', it[0]);
+      a.setAttribute('href', it[1]);
+      a.setAttribute('title', it[3]);
+      a.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">' + it[2] + '</span><span class="sidebar-label truncate">' + it[3] + '</span>';
+      anterior.insertAdjacentElement('afterend', a);
+      anterior = a;
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addVagas); else addVagas();
 })();
