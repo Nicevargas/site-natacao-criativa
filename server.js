@@ -33,6 +33,7 @@ import { enviarSmtp, registrarLoja } from './lib/loja.js';
 import { carregarIntegracoes, registrarIntegracoes } from './lib/integracoes.js';
 import { registrarClube } from './lib/clube.js';
 import { registrarPaginas } from './lib/paginas.js';
+import { registrarAtividades } from './lib/atividades.js';
 import { registrarConteudos, conteudoPublico } from './lib/conteudos.js';
 import { ErroDeAgenda, montarAgenda } from './lib/agenda.js';
 import { camposCertificado, camposCurso, camposLoja, camposPessoa, comFotosExtras, contatoCertificado, cpfValido, dadosCertificado, registrarExtras } from './lib/extras.js';
@@ -279,6 +280,9 @@ app.get('/dados/painel-permissoes.js', (req, res) => {
 });
 app.get('/dados/painel-clube.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-clube.js'));
+});
+app.get('/dados/painel-atividades.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'painel-atividades.js'));
 });
 app.get('/dados/painel-extras.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-extras.js'));
@@ -1363,6 +1367,7 @@ registrarExtras(app, {
   arquivoProfessores: path.join(__dirname, 'dados-antigos', 'professores-cursos.json'),
 });
 
+registrarAtividades(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 const clube = registrarClube(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json'), outrosAvisos: clube.avisoAsaas });
 registrarIntegracoes(app, { requireAdmin, readDb, writeDb, appendAuditLog, enviarEmail: enviarSmtp });
