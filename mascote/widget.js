@@ -5,7 +5,7 @@
 
   var IMG = '/mascote/foca.png';
   var SUGESTOES = ['Quais formações existem?', 'Como emito meu certificado?', 'O que tem na loja?', 'Como falo com o atendimento?'];
-  var PARADAS = ' a o e as os um uma uns umas de da do das dos em no na nos nas para pra por com sem que qual quais como onde quando quem tem ter tenho voce voces eu me meu minha meus minhas seu sua seus suas se ao aos ou mais muito isso esse essa este esta ser sao foi quero queria gostaria preciso posso pode saber sobre fazer faco faz existe existem tudo algum alguma oi ola bom boa dia tarde noite favor obrigado obrigada algo alguem coisa coisas aqui ai la vcs vc tenha tinha ter tambem sobre ensinar aprender quero ver ha ';
+  var PARADAS = ' a o e as os um uma uns umas de da do das dos em no na nos nas para pra por com sem que qual quais como onde quando quem tem ter tenho voce voces eu me meu minha meus minhas seu sua seus suas se ao aos ou mais muito isso esse essa este esta ser sao foi quero queria gostaria preciso posso pode saber sobre fazer faco faz existe existem tudo algum alguma oi ola bom boa dia tarde noite favor obrigado obrigada algo alguem coisa coisas aqui ai la vcs vc tenha tinha ter tambem sobre ensinar aprender quero ver ha  vejo veja acho encontro encontrar ';
 
   var css = '' +
     '#foca-btn{position:fixed;right:16px;bottom:16px;z-index:9998;width:84px;height:84px;border:0;padding:0;cursor:pointer;background:transparent;transition:transform .2s}' +
@@ -39,7 +39,7 @@
     return e;
   }
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  var SINONIMOS = { bebes: 'bebe', emito: 'emitir', emite: 'emitir', emissao: 'emitir', valido: 'validar', valida: 'validar', autista: 'autismo', autistas: 'autismo', hidroginastica: 'hidro', hiroginastica: 'hidro', hidrotreinamento: 'hidro', gravida: 'gestante', gravidas: 'gestante', gestacao: 'gestante', criancas: 'crianca', infantis: 'infantil' };
+  var SINONIMOS = { monto: 'montar', monta: 'montar', montei: 'montar', montando: 'montar', bebes: 'bebe', emito: 'emitir', emite: 'emitir', emissao: 'emitir', valido: 'validar', valida: 'validar', autista: 'autismo', autistas: 'autismo', hidroginastica: 'hidro', hiroginastica: 'hidro', hidrotreinamento: 'hidro', gravida: 'gestante', gravidas: 'gestante', gestacao: 'gestante', criancas: 'crianca', infantis: 'infantil' };
   var PALAVRAS_DE_PRECO = { quant: 1, custa: 1, custam: 1, custo: 1, valor: 1, preco: 1, quanto: 1 };
   function raiz(w) { w = SINONIMOS[w] || w; return w.replace(/(oes|aes|ais|es|s)$/, '').slice(0, 6); }
   function termos(s) {

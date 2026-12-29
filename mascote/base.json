@@ -30,6 +30,12 @@
   "r": "Na página Certificados, digite o código que aparece no rodapé do certificado. Se precisar de confirmação imediata, fale com o atendimento informando o código."
  },
  {
+  "t": "Produtos e soluções",
+  "l": "/produtos",
+  "k": "produtos produto ecossistema app aquagenda clube vantagens oferece",
+  "r": "Em Produtos você vê tudo o que a Natação Criativa oferece: formações, app de treinos, Aquagenda, conteúdos, clube de vantagens, loja e certificados."
+ },
+ {
   "t": "Loja: brinquedos pedagógicos, uniformes e materiais",
   "l": "/loja",
   "k": "loja comprar compra brinquedo brinquedos jogo jogos kit eva uniforme camiseta touca livro material materiais produto produtos frete entrega pagamento",
@@ -94,6 +100,84 @@
   "l": "/",
   "k": "cardume comunidade newsletter novidades cadastro cadastrar inscrever lista receber",
   "r": "O Cardume Criativo é a comunidade da Natação Criativa. Quem entra recebe antes de todo mundo os novos cursos, episódios, e-books e oportunidades. O cadastro fica no fim de cada página."
+ },
+ {
+  "t": "Treino do dia",
+  "l": "/treinos",
+  "k": "treino dia hoje diario hoje",
+  "r": "Na página Treinos, o botão \"Quero só um dia\" mostra o treino do dia nos três níveis: iniciante, intermediário e avançado."
+ },
+ {
+  "t": "Treinos: montar o meu plano",
+  "l": "/treinos",
+  "k": "plano planejar planejador montar treino treinos semanas semana vezes nivel iniciante intermediario avancado melhorar tecnica velocidade resistencia estilos ritmo monto montar montei montando criar criei elaborar",
+  "r": "Na página Treinos você monta o seu plano: escolhe o nível (iniciante, intermediário ou avançado), de 1 a 12 semanas e de 1 a 6 treinos por semana, e marca o que quer melhorar, como técnica, resistência ou velocidade. O site monta as semanas, com a opção de semanas mais leves para recuperar. Você pode trocar um treino e marcar como feito."
+ },
+ {
+  "t": "Biblioteca de treinos",
+  "l": "/treinos",
+  "k": "biblioteca treinos filtro filtrar buscar procurar distancia metros programa foco bloco nivel metodo",
+  "r": "A biblioteca da página Treinos reúne os treinos de piscina do site. Você pode filtrar por programa, nível, foco, bloco e distância, ou buscar pelo nome. Cada treino abre com as séries, as zonas de intensidade e, quando houver, o vídeo do educativo."
+ },
+ {
+  "t": "Vídeos de educativos",
+  "l": "/educativos",
+  "k": "educativo educativos video videos exercicio exercicios tecnica crawl costas peito borboleta como fazer",
+  "r": "Em Educativos você vê vídeos de crawl, costas, peito e borboleta para entender como fazer cada exercício dos treinos."
+ },
+ {
+  "t": "App de treinos",
+  "l": "/treinos",
+  "k": "app aplicativo baixar download google play app store iphone android celular",
+  "r": "A página Treinos tem os botões para baixar o app de treinos no Google Play e na App Store."
+ },
+ {
+  "t": "Criar uma conta no site",
+  "l": "/cadastrar",
+  "k": "criar conta cadastro cadastrar registrar inscrever conta site senha",
+  "r": "Crie a sua conta na página Criar conta: informe nome, e-mail e uma senha com 8 ou mais caracteres e confirme que tem 18 anos ou mais. Com a conta você usa Minha área, entra na turma de um professor e acompanha as atividades que enviar."
+ },
+ {
+  "t": "Entrar e esqueci a senha",
+  "l": "/entrar",
+  "k": "entrar login logar senha esqueci recuperar redefinir codigo email conta",
+  "r": "Para entrar, use o e-mail e a senha da sua conta na página Entrar. Se esqueceu a senha, use \"Esqueci a senha\": enviamos um código de 6 números para o seu e-mail, válido por 30 minutos. Os cursos online ficam na plataforma de cursos, pelo botão \"Plataforma de cursos online\" no menu."
+ },
+ {
+  "t": "Minha área",
+  "l": "/minha-area",
+  "k": "minha area conta dados nome trocar senha excluir conta perfil",
+  "r": "Em Minha área você vê os seus dados, troca a senha, entra numa turma, acompanha as atividades que enviou ao Alunos Criativos e, se quiser, exclui a sua conta."
+ },
+ {
+  "t": "Sou aluno: entrar na turma do professor",
+  "l": "/minha-area",
+  "k": "aluno turma codigo professor convite entrar turma meu professor sair turma",
+  "r": "Se o seu professor passou um código ou link de convite, entre na sua conta, abra Minha área e digite o código em Minha turma. O professor passa a ver o seu nome e o seu e-mail e pode enviar treinos para você. Você pode sair da turma quando quiser."
+ },
+ {
+  "t": "Sou professor: turma e envio de treinos",
+  "l": "/minha-area",
+  "k": "professor professores turma alunos convite codigo enviar treino treinos area professor plataforma assinatura",
+  "r": "O professor libera a conta com a equipe da Natação Criativa. Depois, em Minha área, gera um código de convite, vê os alunos que entraram na turma e envia treinos da biblioteca ou escritos por ele. Para ser professor, marque \"Sou professor\" ao criar a conta ou peça em Minha área; a equipe avalia o pedido."
+ },
+ {
+  "t": "Vagas e currículo",
+  "l": "/oportunidades",
+  "k": "vaga vagas emprego trabalho curriculo oportunidade oportunidades contratar anunciar personal",
+  "r": "Em Vagas (Oportunidades) você encontra vagas para professores e profissionais da natação. Também dá para anunciar uma vaga ou deixar o seu currículo no banco. Os anúncios passam pela aprovação da equipe e o currículo não fica público."
+ },
+ {
+  "t": "Alunos Criativos",
+  "l": "/alunos-criativos",
+  "k": "alunos criativos atividade atividades jogo jogos brincadeira brincadeiras dinamica aula tematica enviar ideia ideias biblioteca",
+  "r": "Alunos Criativos é a biblioteca de ideias para a aula: jogos, brincadeiras, dinâmicas e aulas temáticas enviadas por professores e alunos, sempre assinadas com nome, cidade e estado. Você pode enviar a sua, e ela só aparece no site depois da aprovação da equipe. Com a conta, você acompanha o envio em Minha área."
+ },
+ {
+  "t": "Sobre a Natação Criativa",
+  "l": "/sobre",
+  "k": "sobre historia quem somos equipe missao marca",
+  "r": "A página Sobre apresenta a Natação Criativa: formação, tecnologia e conteúdo para quem vive a natação além da piscina."
  },
  {
   "t": "A Revolução do Personal Trainer Aquático",
