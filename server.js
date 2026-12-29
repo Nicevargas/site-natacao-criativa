@@ -224,6 +224,10 @@ app.get('/marca/favicon.png', (req, res) => {
 app.get('/marca/fundo.jpg', (req, res) => {
   res.sendFile(path.join(__dirname, 'marca', 'fundo.jpg'));
 });
+app.get('/marca/renato-simon.jpg', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.sendFile(path.join(__dirname, 'marca', 'renato-simon.jpg'));
+});
 app.get('/marca/tema.css', (req, res) => {
   res.sendFile(path.join(__dirname, 'marca', 'tema.css'));
 });
