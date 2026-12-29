@@ -109,12 +109,25 @@
       '<div class="flex flex-wrap gap-2">' +
       [['aprovado', 'Aprovar no banco', 'bg-primary text-white'], ['em_analise', 'Marcar em análise', ''], ['arquivado', 'Arquivar', '']].filter(function (s) { return s[0] !== a.status; }).map(function (s) {
         return '<button type="button" data-dec="' + s[0] + '" class="' + (s[2].indexOf('bg-primary') >= 0 ? P.BTN_PRIM : P.BTN_SEC) + '">' + s[1] + '</button>';
-      }).join('') + '<button type="button" id="ncCurSalvar" class="' + P.BTN_SEC + '">Salvar anotação e selo</button></div></div>' + historico(a, dc.status) + '</div>');
+      }).join('') + '<button type="button" id="ncCurSalvar" class="' + P.BTN_SEC + '">Salvar anotação e selo</button></div></div>' + historico(a, dc.status) +
+      '<div class="pt-3 border-t border-surface-container space-y-2"><button type="button" id="ncCurExcluir" class="' + P.BTN_SEC + ' text-error">' + P.ic('delete_forever') + 'Excluir definitivamente</button>' +
+      '<div id="ncCurExcluirBox" class="hidden space-y-2 rounded-lg border border-error/40 p-3"><p class="text-sm text-error font-bold">Isso apaga o currículo de ' + esc(a.nome) + ' para sempre. Não tem como desfazer. Use quando a pessoa pedir a exclusão dos dados.</p>' +
+      '<label class="' + P.ROTULO + '">Para confirmar, digite EXCLUIR</label><input id="ncCurExcluirTxt" autocomplete="off" class="' + P.CAMPO + '"/>' +
+      '<button type="button" id="ncCurExcluirOk" class="' + P.BTN_SEC + ' text-error">Excluir de vez</button></div></div></div>');
     async function enviar(corpo, msg) {
       try { await api('/api/admin/curriculos/' + id, { method: 'PUT', body: JSON.stringify(corpo) }); window.ncFecharJanela(); showToast(msg); carregar(); }
       catch (err) { showToast(err.message, 'error'); }
     }
     o.addEventListener('click', function (e) {
+      if (e.target.closest('#ncCurExcluir')) { document.getElementById('ncCurExcluirBox').classList.remove('hidden'); document.getElementById('ncCurExcluirTxt').focus(); return; }
+      if (e.target.closest('#ncCurExcluirOk')) {
+        var txt = document.getElementById('ncCurExcluirTxt').value.trim();
+        if (txt !== 'EXCLUIR') { showToast('Digite EXCLUIR para confirmar.', 'error'); return; }
+        api('/api/admin/curriculos/' + id, { method: 'DELETE', body: JSON.stringify({ confirmar: 'EXCLUIR' }) })
+          .then(function () { window.ncFecharJanela(); showToast('Currículo excluído de vez.'); carregar(); })
+          .catch(function (err) { showToast(err.message, 'error'); });
+        return;
+      }
       var base = { observacao: document.getElementById('ncCurObs').value, verificadoNC: document.getElementById('ncCurNC').checked };
       var d = e.target.closest('[data-dec]');
       if (d) { base.status = d.dataset.dec; return enviar(base, 'Situação atualizada.'); }
