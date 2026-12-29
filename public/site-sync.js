@@ -335,3 +335,22 @@
     init();
   }
 })();
+
+// Menu lateral: garante o item "Vagas" (Banco de Vagas) em todas as páginas que ainda não o têm
+(function () {
+  function addVagas() {
+    var nav = document.querySelector('#sidebar nav');
+    if (!nav || nav.querySelector('a[data-path="oportunidades"]')) return;
+    var loja = nav.querySelector('a[data-path="loja"]');
+    if (!loja) return;
+    var modelo = [].slice.call(nav.querySelectorAll('a')).filter(function (a) { return a.className.indexOf('bg-primary-container') < 0; })[0] || loja;
+    var a = document.createElement('a');
+    a.className = modelo.className;
+    a.setAttribute('data-path', 'oportunidades');
+    a.setAttribute('href', '/oportunidades');
+    a.setAttribute('title', 'Vagas');
+    a.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">work</span><span class="sidebar-label truncate">Vagas</span>';
+    loja.insertAdjacentElement('afterend', a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addVagas); else addVagas();
+})();
