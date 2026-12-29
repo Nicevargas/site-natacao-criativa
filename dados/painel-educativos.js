@@ -33,7 +33,8 @@
     document.getElementById('ncEduMapConta').textContent = com + ' de ' + dados.itens.length + ' educativos com vídeo';
     document.getElementById('ncEduMapLista').innerHTML = l.slice(0, limite).map(function (i) {
       var sel = '<select data-nome="' + esc(i.nome) + '" class="' + P.CAMPO + ' max-w-md">' + opcoes.replace('value="' + esc(i.videoId) + '"', 'value="' + esc(i.videoId) + '" selected') + '</select>';
-      return '<div class="' + CARTAO + ' space-y-2"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="font-display font-bold text-sm">' + esc(i.nome) + '</div><div class="text-xs text-outline">Usado em ' + i.usos + ' treinos</div></div>' + sel + '</div>' +
+      return '<div class="' + CARTAO + ' space-y-2"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="font-display font-bold text-sm">' + esc(i.nome) + '</div><div class="text-xs text-outline">Usado em ' + i.usos + ' treinos' + (i.origem === 'app' ? ' · corretivo dos treinos do planejador' : '') + '</div></div>' + sel + '</div>' +
+        (i.sugestoes && i.sugestoes.length ? '<div class="text-xs text-outline">Parecidos: ' + i.sugestoes.map(function (g) { return esc(g.titulo) + ' (' + esc(g.nado) + ')'; }).join('; ') + '</div>' : '') +
         (i.comoFazer ? '<div class="text-xs text-on-surface-variant"><span class="font-bold">Como fazer:</span> ' + esc(i.comoFazer) + '</div>' : '') + '</div>';
     }).join('') || '<p class="text-sm text-outline">Nada nesta lista.</p>';
     document.getElementById('ncEduMapMais').style.display = l.length > limite ? '' : 'none';
