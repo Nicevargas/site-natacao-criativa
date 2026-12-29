@@ -351,6 +351,12 @@
     a.setAttribute('title', 'Vagas');
     a.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">work</span><span class="sidebar-label truncate">Vagas</span>';
     loja.insertAdjacentElement('afterend', a);
+    var m = a.cloneNode(false);
+    m.setAttribute('data-path', 'minha-area');
+    m.setAttribute('href', '/minha-area');
+    m.setAttribute('title', 'Minha área');
+    m.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[20px] flex-shrink-0">account_circle</span><span class="sidebar-label truncate">Minha área</span>';
+    a.insertAdjacentElement('afterend', m);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addVagas); else addVagas();
 })();

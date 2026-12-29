@@ -35,6 +35,7 @@ import { registrarClube } from './lib/clube.js';
 import { registrarPaginas } from './lib/paginas.js';
 import { registrarAtividades } from './lib/atividades.js';
 import { registrarVagas } from './lib/vagas.js';
+import { registrarContas } from './lib/contas.js';
 import { registrarMapaEducativos } from './lib/educativos-mapa.js';
 import { carregarTreinos } from './lib/treinos.js';
 import { registrarConteudos, conteudoPublico } from './lib/conteudos.js';
@@ -120,7 +121,7 @@ app.use('/api', async (req, res, next) => {
 
 // Chaves do Asaas e do e-mail salvas no painel
 app.use('/api', async (req, res, next) => {
-  if (/^\/(public\/loja|public\/ultimos|public\/clube|webhooks\/asaas|admin\/loja|admin\/clube|admin\/integracoes)/.test(req.path)) {
+  if (/^\/(conta\/esqueci|public\/loja|public\/ultimos|public\/clube|webhooks\/asaas|admin\/loja|admin\/clube|admin\/integracoes)/.test(req.path)) {
     await carregarIntegracoes().catch((erro) => console.error('[integracoes]', erro?.message));
   }
   next();
@@ -291,6 +292,9 @@ app.get('/dados/painel-clube.js', (req, res) => {
 });
 app.get('/dados/painel-educativos.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-educativos.js'));
+});
+app.get('/dados/painel-contas.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dados', 'painel-contas.js'));
 });
 app.get('/dados/painel-vagas.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dados', 'painel-vagas.js'));
@@ -1383,6 +1387,7 @@ registrarExtras(app, {
 
 registrarAtividades(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarVagas(app, { requireAdmin, readDb, writeDb, appendAuditLog });
+registrarContas(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarMapaEducativos(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivos: arquivosTreinos, carregar: () => carregarTreinos(arquivosTreinos) });
 const clube = registrarClube(app, { requireAdmin, readDb, writeDb, appendAuditLog });
 registrarLoja(app, { requireAdmin, readDb, writeDb, appendAuditLog, arquivoPesos: path.join(__dirname, 'dados-antigos', 'loja-pesos.json'), outrosAvisos: clube.avisoAsaas });
