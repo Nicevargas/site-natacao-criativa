@@ -196,7 +196,7 @@ for (const [rota, pasta] of Object.entries(paginasDoMenu)) {
   });
 }
 
-registrarPaginas(app, { rootDir: __dirname, readDb });
+registrarPaginas(app, { rootDir: __dirname, readDb, arquivoTreinos: path.join(__dirname, 'dados-antigos', 'treinos-ciclo.json') });
 registrarConteudos(app, { readDb, writeDb, appendAuditLog });
 
 // Suporte com a foca mascote
